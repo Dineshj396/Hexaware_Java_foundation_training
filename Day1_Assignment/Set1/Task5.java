@@ -1,4 +1,4 @@
-import java.util.Arrays;
+import java.util.*;
 
 public class Task5{
     static int greedy(int[] c,int amt){

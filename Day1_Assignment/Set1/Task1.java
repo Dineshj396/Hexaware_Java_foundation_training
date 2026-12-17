@@ -1,5 +1,5 @@
-import java.io.File;
-import java.util.Scanner;
+import java.io.*;
+import java.util.*;
 
 public class Task1{
     static int linearSearch(int[] ids,int n,int target){

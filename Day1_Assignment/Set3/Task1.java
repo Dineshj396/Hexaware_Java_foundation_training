@@ -1,4 +1,4 @@
-import java.util.Random;
+import java.util.*;
 
 public class Task1{
     static int linear(int[] a,int t){
