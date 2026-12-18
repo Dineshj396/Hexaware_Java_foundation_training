@@ -1,0 +1,68 @@
+﻿=== Set2_InsuranceClaims | Task 1 ===
+[Case 1] Empty BST -> contains(1001): false | inorder: []
+[Notice] Ignored duplicate Claim ID: 1035
+
+[Case 2] Populated Claim BST
+  Lookup #1065 -> Present
+  Lookup #9999 -> Absent
+  Preorder  (Root -> L -> R) : [1050, 1020, 1010, 1035, 1080, 1065, 1095]
+  Inorder   (L -> Root -> R) : [1010, 1020, 1035, 1050, 1065, 1080, 1095]
+  Postorder (L -> R -> Root) : [1010, 1035, 1020, 1065, 1095, 1080, 1050]
+
+Why Inorder is Sorted: Every left child is smaller than its parent and every right
+child is larger, so visiting Left -> Root -> Right yields IDs in ascending order.
+
+To manage insurance claim IDs with fast lookup and automatic duplicate rejection, I implemented a Binary Search Tree.
+During insertion, smaller IDs branch left, larger IDs branch right, and repeated IDs are ignored without altering the tree.
+Running an inorder traversal visits nodes in ascending numeric order, while preorder and postorder display the tree structure.
+
+=== Set2_InsuranceClaims | Task 2 ===
+[Case 1] Empty batch -> []
+
+[Case 2] Duplicate & Format-Variant Check:
+  [FLAGGED] CLM-03 matches earlier claim CLM-01 [POL-1001|2026-04-10]
+  [FLAGGED] CLM-04 matches earlier claim CLM-02 [POL-1002|2026-04-11]
+  [FLAGGED] CLM-05 matches earlier claim CLM-01 [POL-1001|2026-04-10]
+
+How HashMap Resolves Collisions:
+  Keys are hashed into array buckets. If multiple keys land in the same bucket,
+  HashMap chains them in a linked list (converting to a Red-Black tree beyond
+  8 entries) and uses equals() to confirm exact key matches.
+
+Near-duplicate insurance claims can slip through when policy numbers or dates contain extra whitespace or mixed letter casing.
+By stripping all spaces and uppercasing both fields into a single normalized key, identical incidents map to the same HashMap key.
+This enables O(1) average-time duplicate detection while relying on HashMap bucket chaining and treeification to resolve hash collisions.
+
+=== Set2_InsuranceClaims | Task 3 ===
+[Case 1] Empty Workflow -> route: [] | cycle: false
+
+[Case 2] Standard Approval Pipeline
+  Min-stage path (Registration -> Settlement, BFS) : [Registration, FastTrackApproval, Settlement]
+  Reverse check  (Settlement -> Registration, BFS) : []
+  Cycle present (DFS)? No
+
+[Case 3] Cyclic Approval Pipeline
+  Cycle present (DFS)? Yes
+
+The claim lifecycle flows through ordered processing stages, which maps cleanly to a directed graph.
+Breadth-First Search explores the workflow level by level to uncover the shortest path in terms of stage count from Registration to Settlement.
+Depth-First Search tracks active recursion states to spot any back-edge cycle where a stage loops back to an earlier step.
+
+=== Set2_InsuranceClaims | Task 4 ===
+[Case 1] Empty Input : No data provided (streak = 0 days)
+[Case 2] Below Threshold : Every day was <= 100 claims (streak = 0 days)
+[Case 3] Storm Surge Window : Max streak = 4 days [Day 5 .. Day 8]
+[Case 4] Equal-Length Streaks : Max streak = 2 days [Day 1 .. Day 2]
+
+To detect the longest unbroken streak of days exceeding 100 claims, I used a dynamic sliding window over the daily counts.
+Whenever a day's count stays strictly above 100, the right edge advances and updates the maximum streak length and day range.
+If any day falls at or below 100, the left boundary jumps past that day to start measuring the next qualifying run in O(n) time.
+
+=== Set2_InsuranceClaims | Task 5 ===
+[Case 1] Two empty arrays    -> []
+[Case 2] One empty array     -> [201, 205, 210]
+[Case 3] Overlapping IDs     -> [101, 102, 105, 105, 110, 115, 120, 120, 135, 140]
+
+Because both regional claim arrays are already sorted from smallest to largest, we can merge them with two read pointers.
+At each step, we compare the current elements from both offices, append the smaller ID to the output array, and advance its pointer.
+Once one list finishes, any leftover IDs from the other list are copied directly, yielding a merged sorted array in linear O(n + m) time.

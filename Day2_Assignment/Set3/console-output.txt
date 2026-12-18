@@ -1,0 +1,74 @@
+﻿=== Set3_LogisticsNetwork | Task 1 ===
+[Balanced Tree]
+  Insert sequence : [HYD, BOM, MAA, AMD, DEL, JAI, PNQ]
+  Height          : 2 edges
+  Find 'DEL'      : Located
+  Find 'GOI'      : Missing
+  Sorted (Inorder): [AMD, BOM, DEL, HYD, JAI, MAA, PNQ]
+
+[Skewed Tree (Pre-Sorted Input)]
+  Insert sequence : [AMD, BOM, DEL, HYD, JAI, MAA, PNQ]
+  Height          : 6 edges (N - 1 worst case)
+  Impact note     : Inserting sorted hub codes pushes every node into the right
+  child, turning the BST into a linear list with O(n) search instead of O(log n).
+
+To store courier hub codes and examine how insertion order affects tree balance, I implemented a Binary Search Tree with height calculation.
+A well-ordered insertion sequence keeps the height low at 2 edges, allowing fast logarithmic searches and sorted inorder output.
+Conversely, inserting codes in alphabetical order forces every node to attach to the right child, degrading the tree into a skewed chain of height N - 1.
+
+=== Set3_LogisticsNetwork | Task 2 ===
+[DUPLICATE SCAN] TRK-5001 was already logged at hub HYD
+[DUPLICATE SCAN] TRK-5002 was already logged at hub BOM
+
+-- Shipment Status Lookup --
+  TRK-5001 : Hub=MAA | State=Delivered | Route=[DEL (Dispatched), HYD (Arrived at Hub), MAA (Delivered)]
+  TRK-5002 : Hub=BLR | State=Out for Delivery | Route=[BOM (In Transit), BLR (Out for Delivery)]
+  TRK-9999 : No record found
+
+For fast O(1) parcel status lookup by tracking code, I stored each shipment's details inside a HashMap.
+Alongside it, a second HashMap maps every tracking code to a HashSet containing the hubs where that parcel has already been scanned.
+Whenever HashSet.add() returns false for a hub, the system immediately catches the duplicate checkpoint and raises an alert without corrupting the scan history.
+
+=== Set3_LogisticsNetwork | Task 3 ===
+-- Courier Hub Connections (10 Hubs) --
+  DEL : [JAI, CCU, HYD]
+  JAI : [DEL, AMD]
+  CCU : [DEL, HYD]
+  HYD : [DEL, BOM, BLR, MAA, CCU]
+  AMD : [JAI, BOM]
+  BOM : [AMD, PNQ, HYD]
+  PNQ : [BOM, BLR]
+  BLR : [PNQ, HYD, COK]
+  MAA : [HYD, COK]
+  COK : [BLR, MAA]
+
+Shortest path AMD -> COK (BFS): [AMD, BOM, PNQ, BLR, COK] [4 hops]
+Reachable hubs from HYD (DFS, total 10): [HYD, DEL, JAI, AMD, BOM, PNQ, BLR, COK, MAA, CCU]
+
+I modeled the 10 regional courier hubs and their bidirectional links as an undirected graph backed by an adjacency list.
+Using Breadth-First Search guarantees finding the path with the minimum number of hops between any two hubs (such as AMD to COK).
+Using Depth-First Search starting from the HYD hub traverses all connected edges to verify every hub reachable from the central depot.
+
+=== Set3_LogisticsNetwork | Task 4 ===
+-- 24-Hour Parcel Volume Analysis --
+Hourly counts          : [45, 32, 28, 25, 30, 55, 110, 185, 240, 290, 310, 280, 260, 295, 360, 410, 390, 350, 275, 210, 165, 120, 85, 60]
+Peak 4-hour slot       : 14:00 - 18:00
+Window parcel counts   : [360, 410, 390, 350]
+Window total parcels   : 1510
+Peak 4-hour avg rate   : 377.50 parcels/hr
+
+Given 24 hourly parcel volumes, we want to identify the 4-hour interval with the maximum average load.
+A fixed 4-slot sliding window computes the first interval sum and then shifts one hour at a time by adding the next hour and subtracting the earliest one.
+This linear O(n) pass avoids redundant additions and directly gives the peak window's time range, total parcels, and average rate.
+
+=== Set3_LogisticsNetwork | Task 5 ===
+-- Route Palindrome Verification --
+  "DEL -> BOM -> HYD -> bom -> del" => Symmetric (Palindrome)
+  "BLR | MAA | COK | maa | BLR" => Symmetric (Palindrome)
+  "HYD - PNQ - AMD" => Not Symmetric
+  "DEL" => Symmetric (Palindrome)
+  "" => Symmetric (Palindrome)
+
+To verify whether a delivery route forms a palindrome at the hub level, we first parse the route string into uppercase hub tokens, ignoring delimiters like arrows, pipes, or dashes.
+Next, two pointers begin at the first and last hub in the list and move inward toward the center.
+If any mirrored pair of hub codes differs, the method returns false immediately; otherwise, the route is symmetric.

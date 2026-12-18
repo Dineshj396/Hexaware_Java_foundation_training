@@ -1,0 +1,64 @@
+﻿=== Set1_EcommerceCatalogue | Task 1 ===
+Total categories stored in BST: 15
+Check 'Cameras' -> Available
+Check 'Jewelry' -> Missing
+
+-- Tree Traversals --
+Inorder (Alphabetical) : [Apparel, Beauty, Books, Cameras, Electronics, Footwear, Furniture, Gaming, Garden, Grocery, Home, Kitchen, Sports, Toys, Watches]
+Preorder (Top-Down)    : [Home, Electronics, Books, Apparel, Beauty, Cameras, Furniture, Footwear, Garden, Gaming, Grocery, Toys, Sports, Kitchen, Watches]
+Postorder (Bottom-Up)  : [Beauty, Apparel, Cameras, Books, Footwear, Gaming, Grocery, Garden, Furniture, Electronics, Kitchen, Sports, Watches, Toys, Home]
+
+To organize all 15 product categories for quick lookup and alphabetical display, I implemented a Binary Search Tree.
+Each new category is compared lexicographically so smaller strings move to the left subtree and larger ones move right.
+Using inorder traversal produces the sorted A-Z list, while preorder and postorder show the tree hierarchy in root-first and root-last order.
+
+=== Set1_EcommerceCatalogue | Task 2 ===
+[Part A] Hash Collision Test (Table Capacity = 8)
+  Slot for SKU-100 : #7
+  Slot for SKU-108 : #7
+  Linked chain at slot #7 -> [SKU-108 -> USB-C Hub ($40)] -> [SKU-100 -> Wireless Mouse ($25)]
+  Fetch SKU-100 -> Wireless Mouse ($25)
+  Fetch SKU-108 -> USB-C Hub ($40)
+
+[Part B] Benchmark: 100,000 Random SKU Lookups
+  Custom LinkedHashTable (100000 hits) : 47.2758 ms
+  Java Standard HashMap  (100000 hits) : 35.3890 ms
+
+For constant-time SKU retrieval, I created a hash table that resolves collisions using separate chaining with linked nodes.
+If two SKUs map to the same array index, both entries stay linked in that bucket so neither overwrites the other.
+Benchmarking 100,000 random lookups confirms that Java's standard HashMap outperforms the basic custom implementation.
+
+=== Set1_EcommerceCatalogue | Task 3 ===
+[Scenario 1] Acyclic Microservice Graph
+  Has cycle (DFS)?        -> No
+  Startup sequence (BFS)  -> [database, auth, payment, inventory, pricing, cart, checkout, notification]
+
+[Scenario 2] Microservice Graph With Cycle
+  Has cycle (DFS)?        -> Yes
+  Startup sequence (BFS)  -> Cannot deploy: circular dependency found
+
+Because microservices rely on other services starting up first, I represented them as a directed dependency graph.
+Kahn's BFS topological sort processes services with zero unmet prerequisites to produce a safe rollout sequence.
+Meanwhile, a three-state DFS traversal catches any cycle in the graph that would make a valid startup order impossible.
+
+=== Set1_EcommerceCatalogue | Task 4 ===
+-- 24-Hour Traffic Window Report --
+Minutes scanned       : 1440
+Window width          : 180 mins (3 hrs)
+Peak traffic interval : 18:00 - 20:59
+Peak request volume   : 109905 requests
+Peak average rate     : 610.58 req/min
+
+To locate the highest-traffic 3-hour stretch within a full 24-hour (1440-minute) log, I applied a fixed-size sliding window.
+The 180-minute window updates in O(1) per step by adding the incoming minute's traffic and subtracting the minute leaving the window.
+This single linear scan gives both the peak total requests and the highest average RPM without recomputing overlapping sums.
+
+=== Set1_EcommerceCatalogue | Task 5 ===
+Available order amounts : [150, 200, 250, 250, 350, 400, 500, 600, 750, 800, 850]
+Target voucher sum      : 1000
+Valid pairs for 1000    : [(150, 850), (200, 800), (250, 750), (400, 600)]
+Valid pairs for 1999    : []
+
+Since the order totals are already arranged in ascending order, we can match pairs using the two-pointer technique.
+Starting with one index at the smallest value and one at the largest, we advance the left pointer if the sum is too small or move the right pointer inward if it is too large.
+When an exact match for the gift-card value is found, the pair is recorded and duplicate values are skipped so every unique pair appears once.
