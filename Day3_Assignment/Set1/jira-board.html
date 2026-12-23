@@ -3,410 +3,293 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>GROC – JIRA Scrum Board</title>
+<title>GROC board – Jira</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: #F4F5F7;
-    color: #172B4D;
-    padding: 20px 24px 24px;
-    min-width: 1200px;
-  }
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #FFFFFF;
-    border: 1px solid #DFE1E6;
-    border-radius: 10px;
-    padding: 14px 20px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 2px rgba(9,30,66,.06);
-  }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .proj-avatar {
-    width: 42px; height: 42px; border-radius: 8px;
-    background: #0052CC; color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 13px; letter-spacing: .5px;
-  }
-  .brand h1 { font-size: 19px; font-weight: 700; color: #172B4D; }
-  .brand p { font-size: 12.5px; color: #5E6C84; margin-top: 2px; }
-  .stats { display: flex; gap: 10px; }
-  .stat {
-    background: #F4F5F7; border: 1px solid #DFE1E6; border-radius: 8px;
-    padding: 6px 12px; text-align: center; min-width: 82px;
-  }
-  .stat .num { font-size: 15px; font-weight: 700; color: #172B4D; }
-  .stat .lbl { font-size: 10px; color: #5E6C84; text-transform: uppercase; letter-spacing: .4px; }
-  .epics-bar {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-    margin-bottom: 14px;
-  }
-  .epics-label { font-size: 11px; font-weight: 700; color: #5E6C84; text-transform: uppercase; margin-right: 4px; }
-  .epic-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
-  }
-  .epic-pill span { opacity: .78; font-weight: 500; }
-  .board {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    align-items: start;
-    margin-bottom: 16px;
-  }
-  .column {
-    background: #EBECF0;
-    border-radius: 8px;
-    padding: 10px;
-    min-height: 400px;
-  }
-  .col-header {
-    display: flex; align-items: center; gap: 8px;
-    padding: 4px 4px 10px;
-  }
-  .col-dot { width: 9px; height: 9px; border-radius: 50%; }
-  .col-header h2 { font-size: 12px; font-weight: 700; color: #42526E; letter-spacing: .4px; }
-  .col-count {
-    margin-left: auto; font-size: 11px; font-weight: 600;
-    color: #5E6C84; background: #DFE1E6; padding: 2px 7px; border-radius: 10px;
-  }
-  .col-body { display: flex; flex-direction: column; gap: 8px; }
-  .card {
-    background: #FFFFFF;
-    border-radius: 6px;
-    padding: 10px 11px;
-    box-shadow: 0 1px 2px rgba(9,30,66,.12);
-    border: 1px solid #DFE1E6;
-  }
-  .card-title { font-size: 12.5px; font-weight: 600; color: #172B4D; line-height: 1.32; margin-bottom: 7px; }
-  .card-epic {
-    display: inline-block; font-size: 10px; font-weight: 700;
-    padding: 2px 6px; border-radius: 4px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .2px;
-  }
-  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-  .sprint-tag, .tag {
-    font-size: 9.5px; padding: 1.5px 5px; border-radius: 4px; font-weight: 600;
-  }
-  .sprint-tag { background: #F4F5F7; color: #42526E; border: 1px solid #DFE1E6; }
-  .tag { background: #E9F2FF; color: #0C66E4; }
-  .card-footer { display: flex; align-items: center; justify-content: space-between; }
-  .card-meta { display: flex; align-items: center; gap: 6px; }
-  .story-icon { color: #36B37E; font-size: 11px; }
-  .issue-key { font-size: 11px; font-weight: 600; color: #5E6C84; }
-  .prio { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
-  .prio-highest { background: #FFEBE6; color: #BF2600; }
-  .prio-high { background: #FFF0B3; color: #974F0C; }
-  .prio-med { background: #DEEBFF; color: #0747A6; }
-  .prio-low { background: #E3FCEF; color: #006644; }
-  .sp-badge {
-    min-width: 24px; height: 22px; padding: 0 6px;
-    background: #DFE1E6; color: #172B4D; border-radius: 11px;
-    font-size: 11px; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .empty { color: #7A869A; font-size: 12px; text-align: center; padding: 24px 0; }
-  .policy {
-    background: #FFFFFF; border: 1px solid #DFE1E6; border-radius: 10px;
-    padding: 14px 18px;
-    box-shadow: 0 1px 2px rgba(9,30,66,.06);
-  }
-  .policy-head { font-size: 12px; font-weight: 700; color: #172B4D; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px; }
-  .policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .policy-col h3 { font-size: 12px; font-weight: 700; color: #0052CC; margin-bottom: 6px; }
-  .policy-col ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
-  .policy-col li { font-size: 11px; color: #42526E; padding-left: 14px; position: relative; line-height: 1.35; }
-  .policy-col li::before { content: "✓"; position: absolute; left: 0; color: #00875A; font-weight: 700; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #172B4D; background: #fff; min-width: 1180px; }
+  .topnav { height: 52px; border-bottom: 1px solid #DFE1E6; display: flex; align-items: center; padding: 0 18px; gap: 22px; font-size: 13px; }
+  .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 16px; color: #172B4D; }
+  .diamond { width: 16px; height: 16px; background: #0C66E4; transform: rotate(45deg); border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; }
+  .diamond::after { content: ""; width: 6px; height: 6px; background: #fff; }
+  .nav-links { display: flex; gap: 18px; color: #44546F; font-weight: 500; }
+  .nav-links .active { color: #0C66E4; border-bottom: 2px solid #0C66E4; padding: 17px 0; }
+  .create { background: #0C66E4; color: #fff; border: 0; border-radius: 4px; padding: 6px 12px; font-weight: 500; font-size: 13px; }
+  .spacer { flex: 1; }
+  .search { border: 1px solid #8590A2; border-radius: 4px; padding: 5px 10px; width: 200px; color: #626F86; font-size: 12px; }
+  .av { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+  .shell { display: grid; grid-template-columns: 228px 1fr; min-height: calc(100vh - 52px); }
+  aside { border-right: 1px solid #DFE1E6; padding: 20px 10px; font-size: 13px; }
+  .proj { display: flex; gap: 10px; align-items: center; padding: 0 8px 20px; }
+  .pbadge { width: 28px; height: 28px; border-radius: 4px; background: #0052CC; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .pname { font-weight: 700; font-size: 13px; }
+  .psub { font-size: 11px; color: #626F86; }
+  .sec { font-size: 10px; font-weight: 700; color: #626F86; padding: 10px 10px 6px; letter-spacing: .4px; }
+  .sitem { padding: 8px 12px; border-radius: 4px; color: #44546F; font-weight: 500; }
+  .sitem.active { background: #E9F2FF; color: #0C66E4; }
+  main { padding: 22px 32px; }
+  .crumb { font-size: 12px; color: #626F86; margin-bottom: 6px; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font-size: 22px; font-weight: 500; }
+  .btn-gray { background: #F1F2F4; border: 0; border-radius: 4px; padding: 7px 12px; font-size: 13px; color: #172B4D; font-weight: 500; }
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .team { display: flex; margin-left: 6px; }
+  .team .av { margin-left: -6px; width: 28px; height: 28px; }
+  .meta { font-size: 12px; color: #626F86; margin-bottom: 18px; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+  .col { background: #F7F8F9; border-radius: 6px; padding: 10px 6px 14px; min-height: 480px; }
+  .col-head { font-size: 11px; font-weight: 600; color: #626F86; padding: 4px 8px 12px; letter-spacing: .3px; }
+  .col-head span { margin-left: 4px; }
+  .card { background: #fff; border: 1px solid #DFE1E6; border-radius: 3px; padding: 11px 12px; margin-bottom: 6px; box-shadow: 0 1px 1px rgba(9,30,66,.08); }
+  .summary { font-size: 13px; line-height: 1.35; margin-bottom: 8px; color: #172B4D; }
+  .epic { display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; margin-bottom: 10px; }
+  .footer { display: flex; justify-content: space-between; align-items: center; }
+  .left, .right { display: flex; align-items: center; gap: 6px; }
+  .story-icon { width: 12px; height: 12px; background: #63BA3C; border-radius: 2px; display: inline-block; }
+  .key { font-size: 11px; font-weight: 500; color: #626F86; }
+  .prio { font-size: 11px; font-weight: 700; }
+  .sp { background: #F1F2F4; border-radius: 9px; font-size: 10px; font-weight: 600; padding: 2px 7px; color: #172B4D; }
+  .footer .av { width: 22px; height: 22px; font-size: 9px; border: 0; }
 </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="proj-avatar">GROC</div>
-      <div>
-        <h1>GROC – Online Grocery Delivery Application</h1>
-        <p>FreshCart Scrum Board · Sprint 1 Active (2-Week Cadence) · MoSCoW Prioritised</p>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">3</div><div class="lbl">Epics</div></div>
-      <div class="stat"><div class="num">12</div><div class="lbl">Stories</div></div>
-      <div class="stat"><div class="num">48 SP</div><div class="lbl">Total Size</div></div>
-      <div class="stat"><div class="num">8 SP</div><div class="lbl">Done</div></div>
-    </div>
+  <header class="topnav">
+    <div class="brand"><span class="diamond"></span>Jira</div>
+    <nav class="nav-links">
+      <span>Your work ▾</span><span class="active">Projects ▾</span><span>Filters ▾</span><span>Dashboards ▾</span><span>Teams ▾</span>
+    </nav>
+    <button class="create">Create</button>
+    <div class="spacer"></div>
+    <div class="search">Search</div>
+    <span class="av" style="background:#0052CC;border:0;">DJ</span>
   </header>
-
-  <div class="epics-bar">
-    <span class="epics-label">Epics:</span>
-    <div class="epic-pill" style="background:#EAE6FF;color:#403294;"><strong>GROC-E1</strong> Browse and Search<span>4 · 11 SP</span></div><div class="epic-pill" style="background:#DEEBFF;color:#0747A6;"><strong>GROC-E2</strong> Cart and Checkout<span>4 · 19 SP</span></div><div class="epic-pill" style="background:#E3FCEF;color:#006644;"><strong>GROC-E3</strong> Delivery Tracking<span>4 · 18 SP</span></div>
+  <div class="shell">
+    <aside>
+      <div class="proj">
+        <div class="pbadge">GR</div>
+        <div><div class="pname">Online Grocery Delivery</div><div class="psub">Software project</div></div>
+      </div>
+      <div class="sec">PLANNING</div>
+      <div class="sitem">Summary</div>
+      <div class="sitem">Timeline</div>
+      <div class="sitem">Backlog</div>
+      <div class="sitem active">Board</div>
+      <div class="sitem">Reports</div>
+      <div class="sec">DEVELOPMENT</div>
+      <div class="sitem">Code</div>
+      <div class="sitem">Issues</div>
+      <div class="sitem">Project pages</div>
+      <div class="sitem" style="margin-top:10px;">Project settings</div>
+    </aside>
+    <main>
+      <div class="crumb">Projects &nbsp;/&nbsp; Online Grocery Delivery</div>
+      <div class="head"><h1>GROC board</h1><button class="btn-gray">Complete sprint</button></div>
+      <div class="toolbar">
+        <div class="search" style="width:175px;">Search this board</div>
+        <div class="team"><span class="av" style="background:#0052CC;">DJ</span><span class="av" style="background:#00875A;">AK</span><span class="av" style="background:#BF2600;">PM</span><span class="av" style="background:#5243AA;">SR</span><span class="av" style="background:#FF8B00;">VN</span></div>
+        <button class="btn-gray">Epic ▾</button>
+        <button class="btn-gray">Sprint ▾</button>
+        <button class="btn-gray">Type ▾</button>
+        <button class="btn-gray">Quick filters ▾</button>
+      </div>
+      <div class="meta">Showing all sprints  ·  DoR / DoD linked in Project pages</div>
+      <div class="board">
+        <section class="col">
+          <div class="col-head">TO DO <span>6</span></div>
+          
+            <article class="card" title="As a customer, I want to view my order&#x27;s real-time status timeline (Confirmed -&gt; Packing -&gt; Out for Delivery -&gt; Delivered), so that I know what stage my groceries are in.">
+              <div class="summary">Order Status Timeline</div>
+              <span class="epic" style="background:#BAF3DB;color:#164B35;">DELIVERY TRACKING</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-9</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#FF5630;" title="High">▲</span>
+                  <span class="sp">2</span>
+                  <span class="av" style="background:#00875A;">AK</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a health-conscious shopper, I want to filter search results by dietary tags (Organic, Vegan, Gluten-Free) and price range, so that I only see products matching my household needs and budget.">
+              <div class="summary">Dietary and Price Filters</div>
+              <span class="epic" style="background:#DFD8FD;color:#352C63;">BROWSE AND SEARCH</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-3</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#FF991F;" title="Medium">=</span>
+                  <span class="sp">3</span>
+                  <span class="av" style="background:#0052CC;">DJ</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a budget-minded shopper, I want to enter a promotional coupon code at checkout and see the discount deducted immediately, so that I pay the reduced total before confirming my order.">
+              <div class="summary">Apply Promo Code</div>
+              <span class="epic" style="background:#CCE0FF;color:#09326C;">CART AND CHECKOUT</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-6</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#FF991F;" title="Medium">=</span>
+                  <span class="sp">3</span>
+                  <span class="av" style="background:#5243AA;">SR</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a customer, I want to approve or reject a shopper&#x27;s suggested substitute item via push notification while my order is being packed, so that I receive acceptable alternatives instead of unwanted items.">
+              <div class="summary">Out-of-Stock Substitution Approval</div>
+              <span class="epic" style="background:#BAF3DB;color:#164B35;">DELIVERY TRACKING</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-11</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#FF991F;" title="Medium">=</span>
+                  <span class="sp">5</span>
+                  <span class="av" style="background:#BF2600;">PM</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a customer, I want to receive a delivery confirmation with a drop-off photo and downloadable PDF receipt, so that I can verify all items arrived and track household spend.">
+              <div class="summary">Digital Receipt and Delivery Proof</div>
+              <span class="epic" style="background:#BAF3DB;color:#164B35;">DELIVERY TRACKING</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-12</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#0065FF;" title="Low">▼</span>
+                  <span class="sp">3</span>
+                  <span class="av" style="background:#5243AA;">SR</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a customer, I want to see my delivery driver&#x27;s live location and updated ETA on a map once dispatched, so that I can plan to meet them at the door.">
+              <div class="summary">Live Courier Map Tracking</div>
+              <span class="epic" style="background:#BAF3DB;color:#164B35;">DELIVERY TRACKING</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-10</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#0065FF;" title="Low">▼</span>
+                  <span class="sp">8</span>
+                  <span class="av" style="background:#00875A;">AK</span>
+                </div>
+              </div>
+            </article>
+        </section>
+        <section class="col">
+          <div class="col-head">IN PROGRESS <span>2</span></div>
+          
+            <article class="card" title="As a busy parent, I want to select an available 2-hour delivery window for today or tomorrow, so that groceries arrive when someone is home to receive them.">
+              <div class="summary">Choose Delivery Time Slot</div>
+              <span class="epic" style="background:#CCE0FF;color:#09326C;">CART AND CHECKOUT</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-7</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#FF5630;" title="High">▲</span>
+                  <span class="sp">5</span>
+                  <span class="av" style="background:#FF8B00;">VN</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a shopper, I want to pay for my order using UPI, credit/debit card, or store wallet with instant confirmation, so that my order is placed safely without handling cash.">
+              <div class="summary">Secure Online Payment</div>
+              <span class="epic" style="background:#CCE0FF;color:#09326C;">CART AND CHECKOUT</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-8</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#DE350B;" title="Highest">▲▲</span>
+                  <span class="sp">8</span>
+                  <span class="av" style="background:#0052CC;">DJ</span>
+                </div>
+              </div>
+            </article>
+        </section>
+        <section class="col">
+          <div class="col-head">IN REVIEW <span>1</span></div>
+          
+            <article class="card" title="As a shopper, I want to see an In Stock, Low Stock, or Out of Stock badge on every product card, so that I avoid adding unavailable items to my cart.">
+              <div class="summary">Real-Time Stock Badge</div>
+              <span class="epic" style="background:#DFD8FD;color:#352C63;">BROWSE AND SEARCH</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-4</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#DE350B;" title="Highest">▲▲</span>
+                  <span class="sp">3</span>
+                  <span class="av" style="background:#00875A;">AK</span>
+                </div>
+              </div>
+            </article>
+        </section>
+        <section class="col">
+          <div class="col-head">DONE <span>3</span></div>
+          
+            <article class="card" title="As a shopper, I want to browse groceries organized by aisle/category (Produce, Dairy, Bakery, Pantry), so that I can quickly find everyday items without typing.">
+              <div class="summary">Browse by Category</div>
+              <span class="epic" style="background:#DFD8FD;color:#352C63;">BROWSE AND SEARCH</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-1</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#DE350B;" title="Highest">▲▲</span>
+                  <span class="sp">2</span>
+                  <span class="av" style="background:#5243AA;">SR</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a shopper, I want to search products by name or brand with instant auto-suggestions, so that I can locate specific items in seconds.">
+              <div class="summary">Keyword Search and Auto-Suggest</div>
+              <span class="epic" style="background:#DFD8FD;color:#352C63;">BROWSE AND SEARCH</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-2</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#DE350B;" title="Highest">▲▲</span>
+                  <span class="sp">3</span>
+                  <span class="av" style="background:#FF8B00;">VN</span>
+                </div>
+              </div>
+            </article>
+            <article class="card" title="As a shopper, I want to add items to my cart, adjust quantities, or remove items from one screen, so that I can control my basket before checkout.">
+              <div class="summary">Add / Update / Remove Cart Items</div>
+              <span class="epic" style="background:#CCE0FF;color:#09326C;">CART AND CHECKOUT</span>
+              <div class="footer">
+                <div class="left">
+                  <span class="story-icon"></span>
+                  <span class="key">GROC-5</span>
+                </div>
+                <div class="right">
+                  <span class="prio" style="color:#DE350B;" title="Highest">▲▲</span>
+                  <span class="sp">3</span>
+                  <span class="av" style="background:#BF2600;">PM</span>
+                </div>
+              </div>
+            </article>
+        </section></div>
+    </main>
   </div>
-
-  <main class="board">
-    
-        <section class="column">
-          <header class="col-header">
-            <span class="col-dot" style="background:#42526E;"></span>
-            <h2>TO DO</h2>
-            <span class="col-count">6 · 24 SP</span>
-          </header>
-          <div class="col-body">
-            
-            <article class="card">
-              <div class="card-title">Order Status Timeline</div>
-              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Delivery Tracking</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-9</span>
-                  <span class="prio prio-high" title="Priority: High">High</span>
-                </div>
-                <span class="sp-badge">2</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Dietary and Price Filters</div>
-              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Browse and Search</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 2</span>
-                <span class="tag">should-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-3</span>
-                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
-                </div>
-                <span class="sp-badge">3</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Apply Promo Code</div>
-              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Cart and Checkout</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 2</span>
-                <span class="tag">should-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-6</span>
-                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
-                </div>
-                <span class="sp-badge">3</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Out-of-Stock Substitution Approval</div>
-              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Delivery Tracking</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 2</span>
-                <span class="tag">should-have</span><span class="tag">rewritten</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-11</span>
-                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
-                </div>
-                <span class="sp-badge">5</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Digital Receipt and Delivery Proof</div>
-              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Delivery Tracking</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 3</span>
-                <span class="tag">could-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-12</span>
-                  <span class="prio prio-low" title="Priority: Low">Low</span>
-                </div>
-                <span class="sp-badge">3</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Live Courier Map Tracking</div>
-              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Delivery Tracking</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 3</span>
-                <span class="tag">could-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-10</span>
-                  <span class="prio prio-low" title="Priority: Low">Low</span>
-                </div>
-                <span class="sp-badge">8</span>
-              </div>
-            </article>
-            
-          </div>
-        </section>
-        
-        <section class="column">
-          <header class="col-header">
-            <span class="col-dot" style="background:#0052CC;"></span>
-            <h2>IN PROGRESS</h2>
-            <span class="col-count">2 · 13 SP</span>
-          </header>
-          <div class="col-body">
-            
-            <article class="card">
-              <div class="card-title">Choose Delivery Time Slot</div>
-              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Cart and Checkout</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-7</span>
-                  <span class="prio prio-high" title="Priority: High">High</span>
-                </div>
-                <span class="sp-badge">5</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Secure Online Payment</div>
-              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Cart and Checkout</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span><span class="tag">rewritten</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-8</span>
-                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
-                </div>
-                <span class="sp-badge">8</span>
-              </div>
-            </article>
-            
-          </div>
-        </section>
-        
-        <section class="column">
-          <header class="col-header">
-            <span class="col-dot" style="background:#FF8B00;"></span>
-            <h2>IN REVIEW</h2>
-            <span class="col-count">1 · 3 SP</span>
-          </header>
-          <div class="col-body">
-            
-            <article class="card">
-              <div class="card-title">Real-Time Stock Badge</div>
-              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Browse and Search</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-4</span>
-                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
-                </div>
-                <span class="sp-badge">3</span>
-              </div>
-            </article>
-            
-          </div>
-        </section>
-        
-        <section class="column">
-          <header class="col-header">
-            <span class="col-dot" style="background:#00875A;"></span>
-            <h2>DONE</h2>
-            <span class="col-count">3 · 8 SP</span>
-          </header>
-          <div class="col-body">
-            
-            <article class="card">
-              <div class="card-title">Browse by Category</div>
-              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Browse and Search</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span><span class="tag">reference-story</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-1</span>
-                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
-                </div>
-                <span class="sp-badge">2</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Keyword Search and Auto-Suggest</div>
-              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Browse and Search</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-2</span>
-                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
-                </div>
-                <span class="sp-badge">3</span>
-              </div>
-            </article>
-            
-            <article class="card">
-              <div class="card-title">Add / Update / Remove Cart Items</div>
-              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Cart and Checkout</div>
-              <div class="card-tags">
-                <span class="sprint-tag">Sprint 1</span>
-                <span class="tag">must-have</span>
-              </div>
-              <div class="card-footer">
-                <div class="card-meta">
-                  <span class="story-icon" title="User Story">■</span>
-                  <span class="issue-key">GROC-5</span>
-                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
-                </div>
-                <span class="sp-badge">3</span>
-              </div>
-            </article>
-            
-          </div>
-        </section>
-        
-  </main>
-
-  <section class="policy">
-    <div class="policy-head">📌 Pinned Board Policies — Definition of Ready (DoR) &amp; Definition of Done (DoD)</div>
-    <div class="policy-grid">
-      <div class="policy-col">
-        <h3>Definition of Ready (7 Checks)</h3>
-        <ul><li>As a / I want / so that format with clear persona</li><li>INVEST verified &amp; Small (≤ 8 SP)</li><li>Given / When / Then AC incl. negative scenario</li><li>Planning Poker estimated (Ref: GROC-1 = 2 SP)</li><li>MoSCoW priority &amp; rank assigned by PO</li><li>External APIs / dependencies cleared</li><li>UX wireframes linked on ticket</li></ul>
-      </div>
-      <div class="policy-col">
-        <h3>Definition of Done (8 Checks)</h3>
-        <ul><li>All Given / When / Then AC passed by QA</li><li>PR peer-reviewed &amp; merged to main</li><li>Automated unit/integration tests ≥ 80% coverage</li><li>SAST / dependency scan clean, no secrets</li><li>Responsive UI &amp; accessibility checked</li><li>Deployed &amp; smoke-tested on staging</li><li>API docs &amp; release notes updated</li><li>Zero open Sev-1 / Sev-2 defects</li></ul>
-      </div>
-    </div>
-  </section>
 </body>
 </html>
