@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>INSCLM – JIRA Scrum Board</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #F4F5F7;
+    color: #172B4D;
+    padding: 20px 24px 24px;
+    min-width: 1200px;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #DFE1E6;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(9,30,66,.06);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .proj-avatar {
+    width: 42px; height: 42px; border-radius: 8px;
+    background: #0065FF; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; letter-spacing: .5px;
+  }
+  .brand h1 { font-size: 19px; font-weight: 700; color: #172B4D; }
+  .brand p { font-size: 12.5px; color: #5E6C84; margin-top: 2px; }
+  .stats { display: flex; gap: 10px; }
+  .stat {
+    background: #F4F5F7; border: 1px solid #DFE1E6; border-radius: 8px;
+    padding: 6px 12px; text-align: center; min-width: 82px;
+  }
+  .stat .num { font-size: 15px; font-weight: 700; color: #172B4D; }
+  .stat .lbl { font-size: 10px; color: #5E6C84; text-transform: uppercase; letter-spacing: .4px; }
+  .epics-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .epics-label { font-size: 11px; font-weight: 700; color: #5E6C84; text-transform: uppercase; margin-right: 4px; }
+  .epic-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+  }
+  .epic-pill span { opacity: .78; font-weight: 500; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 16px;
+  }
+  .column {
+    background: #EBECF0;
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 400px;
+  }
+  .col-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 4px 10px;
+  }
+  .col-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .col-header h2 { font-size: 12px; font-weight: 700; color: #42526E; letter-spacing: .4px; }
+  .col-count {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    color: #5E6C84; background: #DFE1E6; padding: 2px 7px; border-radius: 10px;
+  }
+  .col-body { display: flex; flex-direction: column; gap: 8px; }
+  .card {
+    background: #FFFFFF;
+    border-radius: 6px;
+    padding: 10px 11px;
+    box-shadow: 0 1px 2px rgba(9,30,66,.12);
+    border: 1px solid #DFE1E6;
+  }
+  .card-title { font-size: 12.5px; font-weight: 600; color: #172B4D; line-height: 1.32; margin-bottom: 7px; }
+  .card-epic {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .2px;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .sprint-tag, .tag {
+    font-size: 9.5px; padding: 1.5px 5px; border-radius: 4px; font-weight: 600;
+  }
+  .sprint-tag { background: #F4F5F7; color: #42526E; border: 1px solid #DFE1E6; }
+  .tag { background: #E9F2FF; color: #0C66E4; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-meta { display: flex; align-items: center; gap: 6px; }
+  .story-icon { color: #36B37E; font-size: 11px; }
+  .issue-key { font-size: 11px; font-weight: 600; color: #5E6C84; }
+  .prio { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+  .prio-highest { background: #FFEBE6; color: #BF2600; }
+  .prio-high { background: #FFF0B3; color: #974F0C; }
+  .prio-med { background: #DEEBFF; color: #0747A6; }
+  .prio-low { background: #E3FCEF; color: #006644; }
+  .sp-badge {
+    min-width: 24px; height: 22px; padding: 0 6px;
+    background: #DFE1E6; color: #172B4D; border-radius: 11px;
+    font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .empty { color: #7A869A; font-size: 12px; text-align: center; padding: 24px 0; }
+  .policy {
+    background: #FFFFFF; border: 1px solid #DFE1E6; border-radius: 10px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 2px rgba(9,30,66,.06);
+  }
+  .policy-head { font-size: 12px; font-weight: 700; color: #172B4D; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px; }
+  .policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .policy-col h3 { font-size: 12px; font-weight: 700; color: #0065FF; margin-bottom: 6px; }
+  .policy-col ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  .policy-col li { font-size: 11px; color: #42526E; padding-left: 14px; position: relative; line-height: 1.35; }
+  .policy-col li::before { content: "✓"; position: absolute; left: 0; color: #00875A; font-weight: 700; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="proj-avatar">INSCLM</div>
+      <div>
+        <h1>INSCLM – Insurance Claims Portal</h1>
+        <p>ClaimEase Scrum Board · Sprint 1 Active (2-Week Cadence) · Vertical Slices &amp; Outlier Logged</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">4</div><div class="lbl">Epics</div></div>
+      <div class="stat"><div class="num">14</div><div class="lbl">Stories</div></div>
+      <div class="stat"><div class="num">50 SP</div><div class="lbl">Total Size</div></div>
+      <div class="stat"><div class="num">10 SP</div><div class="lbl">Done</div></div>
+    </div>
+  </header>
+
+  <div class="epics-bar">
+    <span class="epics-label">Epics:</span>
+    <div class="epic-pill" style="background:#EAE6FF;color:#403294;"><strong>INSCLM-E1</strong> Claim Registration<span>4 · 13 SP</span></div><div class="epic-pill" style="background:#DEEBFF;color:#0747A6;"><strong>INSCLM-E2</strong> Document Upload<span>4 · 16 SP</span></div><div class="epic-pill" style="background:#E3FCEF;color:#006644;"><strong>INSCLM-E3</strong> Claim Tracking<span>3 · 10 SP</span></div><div class="epic-pill" style="background:#FFF0B3;color:#7A4F01;"><strong>INSCLM-E4</strong> Settlement Notifications<span>3 · 11 SP</span></div>
+  </div>
+
+  <main class="board">
+    
+        <section class="column">
+          <header class="col-header">
+            <span class="col-dot" style="background:#42526E;"></span>
+            <h2>TO DO</h2>
+            <span class="col-count">8 · 29 SP</span>
+          </header>
+          <div class="col-body">
+            
+            <article class="card">
+              <div class="card-title">Upload Multiple Documents and Preview List</div>
+              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Document Upload</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 2</span>
+                <span class="tag">vertical-split</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-6</span>
+                  <span class="prio prio-high" title="Priority: High">High</span>
+                </div>
+                <span class="sp-badge">5</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Replace Rejected Document</div>
+              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Document Upload</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 2</span>
+                <span class="tag">vertical-split</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-8</span>
+                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Claim Status Dashboard</div>
+              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Claim Tracking</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 2</span>
+                <span class="tag">tracking</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-9</span>
+                  <span class="prio prio-high" title="Priority: High">High</span>
+                </div>
+                <span class="sp-badge">5</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Claim Stage Timeline and Reviewer Notes</div>
+              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Claim Tracking</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 2</span>
+                <span class="tag">tracking</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-10</span>
+                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Email Notification on Status Change</div>
+              <div class="card-epic" style="background:#FFF0B3;color:#7A4F01;">Settlement Notifications</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 2</span>
+                <span class="tag">vertical-split</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-12</span>
+                  <span class="prio prio-high" title="Priority: High">High</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">SMS / Push Alert on Settlement Decision</div>
+              <div class="card-epic" style="background:#FFF0B3;color:#7A4F01;">Settlement Notifications</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 3</span>
+                <span class="tag">vertical-split</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-13</span>
+                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Download Settlement Breakdown Letter (PDF)</div>
+              <div class="card-epic" style="background:#FFF0B3;color:#7A4F01;">Settlement Notifications</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 3</span>
+                <span class="tag">vertical-split</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-14</span>
+                  <span class="prio prio-med" title="Priority: Medium">Medium</span>
+                </div>
+                <span class="sp-badge">5</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Filter and Search Historical Claims</div>
+              <div class="card-epic" style="background:#E3FCEF;color:#006644;">Claim Tracking</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 3</span>
+                <span class="tag">tracking</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-11</span>
+                  <span class="prio prio-low" title="Priority: Low">Low</span>
+                </div>
+                <span class="sp-badge">2</span>
+              </div>
+            </article>
+            
+          </div>
+        </section>
+        
+        <section class="column">
+          <header class="col-header">
+            <span class="col-dot" style="background:#0052CC;"></span>
+            <h2>IN PROGRESS</h2>
+            <span class="col-count">2 · 8 SP</span>
+          </header>
+          <div class="col-body">
+            
+            <article class="card">
+              <div class="card-title">Upload Single Claim Document</div>
+              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Document Upload</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 1</span>
+                <span class="tag">vertical-split</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-5</span>
+                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">File Type Size Validation and Virus Scan</div>
+              <div class="card-epic" style="background:#DEEBFF;color:#0747A6;">Document Upload</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 1</span>
+                <span class="tag">vertical-split</span><span class="tag">outlier-discussed</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-7</span>
+                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
+                </div>
+                <span class="sp-badge">5</span>
+              </div>
+            </article>
+            
+          </div>
+        </section>
+        
+        <section class="column">
+          <header class="col-header">
+            <span class="col-dot" style="background:#FF8B00;"></span>
+            <h2>IN REVIEW</h2>
+            <span class="col-count">1 · 3 SP</span>
+          </header>
+          <div class="col-body">
+            
+            <article class="card">
+              <div class="card-title">Save Claim as Draft and Resume</div>
+              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Claim Registration</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 1</span>
+                <span class="tag">claim-reg</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-3</span>
+                  <span class="prio prio-high" title="Priority: High">High</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+          </div>
+        </section>
+        
+        <section class="column">
+          <header class="col-header">
+            <span class="col-dot" style="background:#00875A;"></span>
+            <h2>DONE</h2>
+            <span class="col-count">3 · 10 SP</span>
+          </header>
+          <div class="col-body">
+            
+            <article class="card">
+              <div class="card-title">Policyholder Authentication and Policy Lookup</div>
+              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Claim Registration</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 1</span>
+                <span class="tag">reference-story</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-1</span>
+                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
+                </div>
+                <span class="sp-badge">3</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Lodge New Claim (Core Form)</div>
+              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Claim Registration</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 1</span>
+                <span class="tag">claim-reg</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-2</span>
+                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
+                </div>
+                <span class="sp-badge">5</span>
+              </div>
+            </article>
+            
+            <article class="card">
+              <div class="card-title">Claim Number Generation and Confirmation</div>
+              <div class="card-epic" style="background:#EAE6FF;color:#403294;">Claim Registration</div>
+              <div class="card-tags">
+                <span class="sprint-tag">Sprint 1</span>
+                <span class="tag">claim-reg</span>
+              </div>
+              <div class="card-footer">
+                <div class="card-meta">
+                  <span class="story-icon" title="User Story">■</span>
+                  <span class="issue-key">INSCLM-4</span>
+                  <span class="prio prio-highest" title="Priority: Highest">Highest</span>
+                </div>
+                <span class="sp-badge">2</span>
+              </div>
+            </article>
+            
+          </div>
+        </section>
+        
+  </main>
+
+  <section class="policy">
+    <div class="policy-head">📌 Pinned Board Policy — Definition of Done (DoD) Attached</div>
+    <div class="policy-grid">
+      <div class="policy-col">
+        <h3>Definition of Done — Quality &amp; Security (1–4)</h3>
+        <ul><li>All Gherkin AC verified (incl. validation failure)</li><li>Peer code review approved; comments resolved</li><li>CI automated tests green (≥ 80% new-code cov.)</li><li>OWASP/SAST clean; PII masked &amp; encrypted</li></ul>
+      </div>
+      <div class="policy-col">
+        <h3>Definition of Done — Release &amp; Ops (5–8)</h3>
+        <ul><li>Audit logging for submit/upload/reject/settle</li><li>Chrome, Edge &amp; mobile WCAG 2.1 AA checked</li><li>Deployed &amp; smoke-tested on staging</li><li>API docs updated; zero Sev-1 / Sev-2 bugs</li></ul>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
