@@ -8,9 +8,10 @@ Daily Hexaware Java Foundation training assignments.
 - [`Day3_Assignment/`](./Day3_Assignment) – Agile & Scrum Fundamentals
 - [`Day4_Assignment/`](./Day4_Assignment) – Doing Scrum – Sprint Simulation
 - [`Day5_Assignment/`](./Day5_Assignment) – Databases, Normalisation and Data Definition (MySQL 8.4 LTS)
+- [`Day6_Assignment/`](./Day6_Assignment) – Functions, Aggregation, Grouping and Joins (MySQL 8.4 LTS)
 
 ```text
-this root readme lists all five completed training assignment folders in the repository.
+this root readme lists all six completed training assignment folders in the repository.
 each day folder links to its set subfolders containing code, scripts, and deliverables.
-day 5 adds normalized mysql schemas, seed data, reports, er diagrams, and comparisons.
+day 6 adds mysql reporting queries, joins, aggregates, null demos, and result docs.
 ```
