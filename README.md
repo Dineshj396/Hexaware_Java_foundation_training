@@ -11,9 +11,10 @@ Daily Hexaware Java Foundation training assignments.
 - [`Day6_Assignment/`](./Day6_Assignment) – Functions, Aggregation, Grouping and Joins (MySQL 8.4 LTS)
 - [`Day7_Assignment/`](./Day7_Assignment) – Joins and Subqueries (MySQL 8.4 LTS)
 - [`Day8_Assignment/`](./Day8_Assignment) – CTEs, Window Functions and Transactions (MySQL 8.4 LTS)
+- [`Day9_Assignment/`](./Day9_Assignment) – Views, Stored Procedures, Functions and Cursors (MySQL 8.4 LTS)
 
 ```text
-this root readme lists all eight completed training assignment folders in the repository.
+this root readme lists all nine completed training assignment folders in the repository.
 each day folder links to its set subfolders containing code, scripts, and deliverables.
-day 8 adds ctes, window functions, transactions, savepoints, locking, and acid notes.
+day 9 adds views, stored procedures, functions, cursors, handlers, and timing comparisons.
 ```
